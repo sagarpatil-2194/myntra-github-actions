@@ -1,0 +1,13 @@
+name: myntra-prod-b21
+on: workflow_dispatch
+
+runs-on: ubuntu-latest
+steps:
+  - name: Checkout code
+    uses: actions/checkout@v3
+
+  - name: docker build
+    run: docker build -t myntra-prod-b21 .
+
+  - name: docker check image
+    run: docker images 
