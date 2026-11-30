@@ -3,13 +3,17 @@ name: myntra-prod-b21
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   first-job:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: docker image build
         run: docker build -t myntra-prod-b21 .
@@ -18,10 +22,9 @@ jobs:
         run: docker images
 
       - name: authenticate to AWS
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: arn:aws:iam::995158691759:role/MyntraGitHubActionsDeploy
           aws-region: ap-south-1
 
       - name: Tag and push docker image to ECR
