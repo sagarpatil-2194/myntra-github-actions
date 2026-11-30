@@ -1,13 +1,40 @@
 name: myntra-prod-b21
-on: workflow_dispatch
 
-runs-on: ubuntu-latest
-steps:
-  - name: Checkout code
-    uses: actions/checkout@v3
+on:
+  workflow_dispatch:
 
-  - name: docker build
-    run: docker build -t myntra-prod-b21 .
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
 
-  - name: docker check image
-    run: docker images 
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build Docker image
+        run: docker build -t myntra-prod-b21:latest .
+
+      - name: Check Docker image
+        run: docker images
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+
+      - name: Log in to Amazon ECR
+        run: |
+          aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 995158691759.dkr.ecr.ap-south-1.amazonaws.com
+
+      - name: Tag and push image to Amazon ECR
+        run: |
+          docker tag myntra-prod-b21:latest 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra:latest
+          docker push 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra:latest
+
+      - name: Configure EKS access
+        run: aws eks update-kubeconfig --region ap-south-1 --name b21
+
+      - name: Deploy to EKS
+        run: kubectl apply -f k8s/app/
