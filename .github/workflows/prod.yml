@@ -29,3 +29,7 @@ jobs:
           aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 995158691759.dkr.ecr.ap-south-1.amazonaws.com
           docker tag myntra-prod-b21:latest 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra:latest
           docker push 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra:latest
+      - name: deploy to eks
+        run: |
+          aws eks update-kubeconfig --region ap-south-1 --name myntra-prod-cluster
+          kubectl apply -f k8s/app/
