@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: myntra
-        image: 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra:latest
+        image: 995158691759.dkr.ecr.ap-south-1.amazonaws.com/myntra
         ports:
           - containerPort: 3000
 
