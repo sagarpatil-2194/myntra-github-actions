@@ -10,13 +10,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: docker image build
+      - name: check build
         run: docker build -t myntra-prod-b21 .
 
-      - name: check build
-        run: docker images
-        
-      - name: check docker images
+      - name: check docker image
         run: docker images
 
 
